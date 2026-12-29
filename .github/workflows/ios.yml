@@ -57,6 +57,24 @@ jobs:
           key: spm-${{ runner.os }}-${{ hashFiles('ios/**/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
+      - name: Wait for the pinned iPhone simulator
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          for attempt in {1..12}; do
+            if xcrun simctl list devices available -j | jq -e '
+              any(.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-5"][]?;
+                  .name == "iPhone 17" and .isAvailable)
+            ' >/dev/null; then
+              echo "iPhone 17 on iOS 26.5 available on attempt $attempt"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::iPhone 17 on iOS 26.5 unavailable"
+          xcrun simctl list devices available
+          exit 1
+
       - name: Test
         working-directory: ios
         run: |
