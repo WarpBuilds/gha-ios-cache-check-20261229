@@ -27,7 +27,7 @@ jobs:
         id: filter
         with:
           filters: |
-            ios:
+            ios: [
               - "ios/**"
               - ".github/workflows/ios.yml"
 
